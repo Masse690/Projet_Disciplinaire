@@ -2191,6 +2191,16 @@
 	)
 	(wire
 		(pts
+			(xy 66.04 110.49) (xy 66.04 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0b3308dd-e74d-4661-a7ae-0e7560425b6f")
+	)
+	(wire
+		(pts
 			(xy 81.28 73.66) (xy 88.9 73.66)
 		)
 		(stroke
@@ -2773,6 +2783,28 @@
 			)
 		)
 	)
+	(global_label "PWR"
+		(shape output)
+		(at 66.04 110.49 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "d62cdd0a-a505-43d7-a45b-2242827da24c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 66.04 103.5134 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+	)
 	(global_label "VBAT_OK"
 		(shape output)
 		(at 90.17 125.73 0)
@@ -3258,72 +3290,6 @@
 			(project ""
 				(path "/616b6a59-5f05-45b0-8064-d44d37cf09fe/cba5afe1-b9bd-409d-b0ba-b055c82f65ed"
 					(reference "D0")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 66.04 113.03 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "3387e096-d409-4cf1-b270-01dbe99bed5e")
-		(property "Reference" "#PWR09"
-			(at 66.04 116.84 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "VCC"
-			(at 66.04 107.95 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 66.04 113.03 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 66.04 113.03 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 66.04 113.03 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "5df149c3-7107-49ad-b84c-2b2adc6fdd6c")
-		)
-		(instances
-			(project ""
-				(path "/616b6a59-5f05-45b0-8064-d44d37cf09fe/cba5afe1-b9bd-409d-b0ba-b055c82f65ed"
-					(reference "#PWR09")
 					(unit 1)
 				)
 			)
