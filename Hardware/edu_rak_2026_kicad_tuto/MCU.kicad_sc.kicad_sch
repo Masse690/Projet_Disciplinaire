@@ -2784,7 +2784,7 @@
 		)
 	)
 	(global_label "PWR"
-		(shape output)
+		(shape bidirectional)
 		(at 66.04 110.49 90)
 		(fields_autoplaced yes)
 		(effects
@@ -2795,7 +2795,7 @@
 		)
 		(uuid "d62cdd0a-a505-43d7-a45b-2242827da24c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 66.04 103.5134 90)
+			(at 66.04 102.4021 90)
 			(effects
 				(font
 					(size 1.27 1.27)
