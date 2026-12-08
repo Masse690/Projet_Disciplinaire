@@ -253,30 +253,19 @@ Ces fichiers seront ajoutés au dépôt une fois la première révision validée
 
 ```text
 .
-├── Data_sheet/                 # Datasheets des composants
+├── Data_sheet/                 
 │   ├── 605-00008-MQ-2-Datasheet-370464.pdf
 │   ├── bq25570.pdf
 │   └── RAK3172.pdf
-├── Projet SMART CAMPUS_27.pdf  # Sujet du projet
-└── README.md
-```
-
-Structure cible :
-
-```text
-.
-├── hardware/
+├── Hardware/
 │   ├── schematics/
 │   ├── kicad/
 │   ├── gerber/
 │   ├── bom/
 │   └── 3d/
-├── datasheets/
-├── firmware/
-├── application/
-├── tests/
-├── photos/
+├── Projet SMART CAMPUS_27.pdf  # Sujet du projet
 └── README.md
+
 ```
 
 ---
