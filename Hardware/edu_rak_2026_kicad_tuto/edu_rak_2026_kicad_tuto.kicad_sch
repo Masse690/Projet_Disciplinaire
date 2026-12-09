@@ -1,7 +1,7 @@
 (kicad_sch
-	(version 20250114)
+	(version 20260306)
 	(generator "eeschema")
-	(generator_version "9.0")
+	(generator_version "10.0")
 	(uuid "616b6a59-5f05-45b0-8064-d44d37cf09fe")
 	(paper "A4")
 	(lib_symbols)
@@ -18,11 +18,13 @@
 			(type solid)
 		)
 		(fill
-			(color 0 0 0 0.0000)
+			(color 0 0 0 0)
 		)
 		(uuid "59467daf-932f-4c7b-bd10-b448d2cccd4c")
 		(property "Sheetname" "Capteur"
 			(at 26.67 23.4184 0)
+			(show_name no)
+			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32,6 +34,8 @@
 		)
 		(property "Sheetfile" "Capteur.kicad_sch"
 			(at 26.67 69.1646 0)
+			(show_name no)
+			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -60,11 +64,13 @@
 			(type solid)
 		)
 		(fill
-			(color 0 0 0 0.0000)
+			(color 0 0 0 0)
 		)
 		(uuid "810af5f8-dac1-45b8-879d-c64bdeaf99f2")
 		(property "Sheetname" "Alimentation"
 			(at 77.47 86.9184 0)
+			(show_name no)
+			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -74,6 +80,8 @@
 		)
 		(property "Sheetfile" "Alimentation.kicad_sch"
 			(at 77.47 116.1546 0)
+			(show_name no)
+			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -102,11 +110,13 @@
 			(type solid)
 		)
 		(fill
-			(color 0 0 0 0.0000)
+			(color 0 0 0 0)
 		)
 		(uuid "cba5afe1-b9bd-409d-b0ba-b055c82f65ed")
 		(property "Sheetname" "MCU"
 			(at 26.67 86.9184 0)
+			(show_name no)
+			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -116,6 +126,8 @@
 		)
 		(property "Sheetfile" "MCU.kicad_sc.kicad_sch"
 			(at 26.67 117.4246 0)
+			(show_name no)
+			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -126,7 +138,7 @@
 		(instances
 			(project "edu_rak_2026_kicad_tuto"
 				(path "/616b6a59-5f05-45b0-8064-d44d37cf09fe"
-					(page "3")
+					(page "2")
 				)
 			)
 		)
