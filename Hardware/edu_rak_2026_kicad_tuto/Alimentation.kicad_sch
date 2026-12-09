@@ -2411,7 +2411,7 @@
 				)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "8.25 MOhm"
 			(at 190.5 105.41 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3216,7 +3216,7 @@
 				)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "4.75MOhm"
 			(at 209.55 120.65 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3804,7 +3804,7 @@
 				)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "3.83MOhm"
 			(at 200.66 129.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3962,7 +3962,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "1.87MOhm"
 			(at 201.295 95.885 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4483,7 +4483,7 @@
 				)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "7.32MOhm"
 			(at 200.66 113.03 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4562,7 +4562,7 @@
 				)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "8.25MOhm"
 			(at 209.55 105.41 0)
 			(show_name no)
 			(do_not_autoplace no)
