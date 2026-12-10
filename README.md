@@ -2,7 +2,7 @@
 
 Projet de terminal connecté intelligent développé dans le cadre du **Projet Disciplinaire M2** à l'Université Côte d'Azur.
 
-Ce dépôt rassemble les documents de conception d'un nœud IoT alimenté par récupération d'énergie solaire. Le démonstrateur associera un module LoRaWAN RAK3172, un gestionnaire d'énergie bq25570, un stockage d'énergie et un ou plusieurs capteurs pour surveiller un environnement du campus.
+Ce dépôt rassemble les documents de conception d'un nœud IoT alimenté par récupération d'énergie solaire. Le démonstrateur associera un module LoRaWAN RAK3172, un gestionnaire d'énergie bq25570, un stockage d'énergie et un capteur de gaz MEMS GM-402B pour surveiller un environnement du campus.
 
 > **Statut actuel :** sujet, architecture de base et datasheets disponibles. Le firmware, la conception KiCad, le PCB, l'antenne, le boîtier 3D et les résultats de démonstration restent à ajouter.
 
@@ -45,7 +45,7 @@ Panneau solaire
 | RAK3172 / STM32WL|<--> antenne LoRa 868 MHz
 +-------------------+
       |
-      +--> capteur(s) I2C/UART
+      +--> capteur de gaz GM-402B (analogique)
 ```
 
 ---
@@ -65,7 +65,7 @@ Panneau solaire
 
 ## Cas d'application
 
-Le sujet propose l'utilisation d'au moins un capteur spécifique au projet. Les ressources initiales du dépôt comprennent une datasheet pour le capteur de gaz MQ-2.
+Le sujet propose l'utilisation d'au moins un capteur spécifique au projet. Le dépôt comprend désormais la datasheet du capteur de gaz combustibles MEMS GM-402B.
 
 Usages possibles :
 
@@ -129,31 +129,36 @@ Deux solutions peuvent être utilisées :
 
 La datasheet du bq25570 indique qu'une capacité équivalente d'au moins 100 µF est nécessaire. Le stockage, sa tension maximale, sa capacité utile et ses limites de charge devront être choisis selon le profil d'utilisation.
 
-### Capteur MQ-2
+### Capteur de gaz GM-402B
 
-Le MQ-2 est un capteur semi-conducteur sensible aux gaz combustibles et à la fumée.
+Le **GM-402B** (Winsen) est un capteur de gaz combustibles MEMS : une micro-plaquette chauffante est usinée sur un substrat silicium et recouverte d'un matériau semi-conducteur dont la conductivité varie en présence de gaz. Sa faible consommation de chauffage et son petit format le rendent bien adapté à un nœud alimenté par récupération d'énergie solaire.
 
 Gaz détectables :
 
-- GPL ;
-- propane ;
-- butane ;
-- méthane ;
-- hydrogène ;
-- alcool ;
-- fumée ;
-- monoxyde de carbone.
+- méthane (CH₄) : 0 à 1 000 ppm ;
+- propane (C₃H₈) : 0 à 5 000 ppm ;
+- autres gaz combustibles (plage indicative : 1 à 10 000 ppm).
 
-Considérations d'intégration :
+Caractéristiques principales (datasheet v2.2) :
 
-- alimentation/heater : environ 5 V ;
-- consommation du heater : inférieure à 800 mW ;
-- résistance de détection typique : 3 à 30 kΩ ;
-- préchauffage recommandé : au moins 24 heures ;
-- calibration nécessaire avec des concentrations de gaz connues ;
-- densité de gaz à confirmer dans l'utilisation finale.
+| Paramètre | Valeur |
+|---|---:|
+| Tension de chauffage VH | 2,8 V ± 0,1 V |
+| Résistance de chauffage RH | 80 Ω ± 20 Ω |
+| Consommation du chauffage | ≤ 80 mW |
+| Tension de circuit VC | ≤ 24 V DC (test à 5,0 V) |
+| Résistance du matériau sensible RS | 1 à 30 kΩ (5 000 ppm CH₄) |
+| Sensibilité R0/Rs | ≥ 2 (5 000 ppm CH₄) |
+| Encapsulation | céramique, format MEMS compact |
 
-Le MQ-2 est principalement adapté à une détection relative. Les valeurs brutes doivent être calibrées plutôt que directement interprétées comme une concentration précise.
+Avantages pour le projet :
+
+- chauffage compatible avec le rail 3,3 V (2,8 V) ;
+- consommation du chauffage très faible (≤ 80 mW), ce qui préserve le budget énergétique solaire + supercondensateur ;
+- préchauffage court, ce qui rend possibles des mesures intermittentes ;
+- très petit format MEMS, favorable à l'intégration dans le boîtier 3D.
+
+Comme pour tout capteur MOS, la mesure est relative : les valeurs brutes (chute de tension sur la résistance de charge RL) doivent être calibrées avec des concentrations connues plutôt qu'interprétées directement comme une concentration précise.
 
 ---
 
@@ -165,6 +170,7 @@ Fonctions prévues :
 
 - initialisation du RAK3172 ;
 - activation LoRaWAN ;
+- commande du chauffage du GM-402B et préchauffage avant mesure ;
 - acquisition périodique des capteurs ;
 - conversion et calibration des mesures ;
 - gestion des valeurs limites ;
@@ -253,30 +259,19 @@ Ces fichiers seront ajoutés au dépôt une fois la première révision validée
 
 ```text
 .
-├── Data_sheet/                 # Datasheets des composants
-│   ├── 605-00008-MQ-2-Datasheet-370464.pdf
+├── Data_sheet/                 
+│   ├── mems--gm-402b--manual-v2_2.pdf
 │   ├── bq25570.pdf
 │   └── RAK3172.pdf
-├── Projet SMART CAMPUS_27.pdf  # Sujet du projet
-└── README.md
-```
-
-Structure cible :
-
-```text
-.
-├── hardware/
+├── Hardware/
 │   ├── schematics/
 │   ├── kicad/
 │   ├── gerber/
 │   ├── bom/
 │   └── 3d/
-├── datasheets/
-├── firmware/
-├── application/
-├── tests/
-├── photos/
+├── Projet SMART CAMPUS_27.pdf  # Sujet du projet
 └── README.md
+
 ```
 
 ---
@@ -289,7 +284,7 @@ Les validations prévues comprennent :
 - test de démarrage du bq25570 ;
 - mesure des tensions de stockage ;
 - test du buck 3,3 V ;
-- test de préchauffage du MQ-2 ;
+- test de préchauffage du GM-402B ;
 - calibration du capteur ;
 - vérification du courant sommeil ;
 - mesure du courant de réception ;
@@ -361,7 +356,8 @@ Puis les instructions exactes d'installation des dépendances, de compilation et
 - [Sujet du projet](Projet%20SMART%20CAMPUS_27.pdf)
 - [Datasheet RAK3172](Data_sheet/RAK3172.pdf)
 - [Datasheet bq25570](Data_sheet/bq25570.pdf)
-- [Datasheet MQ-2](Data_sheet/605-00008-MQ-2-Datasheet-370464.pdf)
+- [Manuel GM-402B](Data_sheet/mems--gm-402b--manual-v2_2.pdf)
+- [Page produit Winsen GM-402B](https://www.winsen-sensor.com/sensors/mems-gas-sensor/gm402b.html)
 - [Documentation RAK3172](https://docs.rakwireless.com/product-categories/wisduo/rak3172-module/overview/)
 - [Documentation Texas Instruments bq25570](https://www.ti.com/product/BQ25570)
 - [Exemple de plateforme EDU RAK 2026](https://github.com/DorianDIANA/EDU_RAK_2026)
