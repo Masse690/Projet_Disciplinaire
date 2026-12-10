@@ -2890,7 +2890,7 @@
 				)
 			)
 		)
-		(property "Value" "L"
+		(property "Value" "22uH"
 			(at 110.49 67.31 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2959,7 +2959,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "418f4943-6d7d-4d6a-878b-327bcd7a6e24")
-		(property "Reference" "C5"
+		(property "Reference" "CREF"
 			(at 133.096 98.806 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2969,7 +2969,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "10nF"
 			(at 135.128 98.806 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3032,7 +3032,7 @@
 		(instances
 			(project "edu_rak_2026_kicad_tuto"
 				(path "/616b6a59-5f05-45b0-8064-d44d37cf09fe/810af5f8-dac1-45b8-879d-c64bdeaf99f2"
-					(reference "C5")
+					(reference "CREF")
 					(unit 1)
 				)
 			)
@@ -3635,7 +3635,7 @@
 				)
 			)
 		)
-		(property "Value" "L"
+		(property "Value" "10uH"
 			(at 172.72 67.31 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3714,7 +3714,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "10nF"
 			(at 126.492 78.994 90)
 			(show_name no)
 			(do_not_autoplace no)
