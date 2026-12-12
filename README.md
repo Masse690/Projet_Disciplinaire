@@ -54,9 +54,9 @@ Panneau solaire
 
 | Nom | Rôle |
 |---|---|
-| Noé Massé | Firmware, électronique, capteurs, réseau |
+| Noé Massé | Électronique, capteurs, réseau |
 | Alec Passolunghi | Conception PCB, boîtier 3D |
-| Matis Chevreaux | Antenne |
+| Matis Chevreaux | Antenne, Firmware |
 
 **Encadrement :** 
 - Fabien Ferrero — Université Côte d'Azur / CNRS / LEAT
@@ -122,12 +122,9 @@ L'étage bq25570 doit permettre d'alimenter la charge électronique pendant les 
 
 ### Stockage d'énergie
 
-Deux solutions peuvent être utilisées :
+Le stockage d'énergie retenu est une supercapacité.
 
-- supercondensateur ;
-- batterie rechargeable.
-
-La datasheet du bq25570 indique qu'une capacité équivalente d'au moins 100 µF est nécessaire. Le stockage, sa tension maximale, sa capacité utile et ses limites de charge devront être choisis selon le profil d'utilisation.
+La datasheet du bq25570 indique qu'une capacité équivalente d'au moins 100 µF est nécessaire. Sa tension maximale, sa capacité utile et ses limites de charge devront être choisies selon le profil d'utilisation.
 
 ### Capteur de gaz GM-402B
 
