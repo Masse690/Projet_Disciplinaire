@@ -119,12 +119,11 @@ Fonctions principales :
 - surcharge, sous-charge et gestion du stockage.
 
 L'étage bq25570 doit permettre d'alimenter la charge électronique pendant les périodes de faible ensoleillement grâce à un stockage tampon.
+Le dimensionnement des seuils, du pont de résistances et du budget d'énergie est détaillé dans la section [Dimensionnement énergétique](#dimensionnement-énergétique). Les résultats ci-dessous sont des calculs préliminaires ; ils ne remplacent pas les mesures sur prototype.
 
 ### Stockage d'énergie
 
-Le stockage d'énergie retenu est une supercapacité.
-
-La datasheet du bq25570 indique qu'une capacité équivalente d'au moins 100 µF est nécessaire. Sa tension maximale, sa capacité utile et ses limites de charge devront être choisies selon le profil d'utilisation.
+Le stockage retenu est un supercondensateur lithium-ion (LIC) CDA **LIC0613Q3R8106**, de 10 F et 3,8 V nominal. Les seuils de charge et de décharge sont choisis pour respecter ses limites constructeur ; les calculs sont présentés dans la section [Dimensionnement énergétique](#dimensionnement-énergétique).
 
 ### Capteur de gaz GM-402B
 
@@ -150,12 +149,13 @@ Caractéristiques principales (datasheet v2.2) :
 
 Avantages pour le projet :
 
-- chauffage compatible avec le rail 3,3 V (2,8 V) ;
-- consommation du chauffage très faible (≤ 80 mW), ce qui préserve le budget énergétique solaire + supercondensateur ;
+- chauffage alimenté par un rail dédié de 2,8 V, distinct du rail logique 3,3 V ;
 - préchauffage court, ce qui rend possibles des mesures intermittentes ;
 - très petit format MEMS, favorable à l'intégration dans le boîtier 3D.
 
 Comme pour tout capteur MOS, la mesure est relative : les valeurs brutes (chute de tension sur la résistance de charge RL) doivent être calibrées avec des concentrations connues plutôt qu'interprétées directement comme une concentration précise.
+
+> **Puissance du chauffage à confirmer avant essai prolongé :** à 2,8 V, la loi \(P=V^2/R\) donne 98 mW pour RH = 80 Ω et 131 mW pour RH = 60 Ω. Ces résultats ne concordent pas avec la valeur « ≤ 80 mW » indiquée dans les caractéristiques reprises ci-dessus. Vérifier la révision de la datasheet et les limites du composant ; ne pas alimenter le chauffage directement en 3,3 V.
 
 ---
 
@@ -273,26 +273,126 @@ Ces fichiers seront ajoutés au dépôt une fois la première révision validée
 
 ---
 
+## Dimensionnement énergétique (calculs pré-essais)
+
+Les valeurs de cette section sont des estimations pour dimensionner le prototype et préparer les essais. Elles ne constituent pas des résultats expérimentaux.
+
+### Réglage du bq25570
+
+Seuils visés pour le bq25570, d'après la datasheet Texas Instruments **SLUSBH2G rev. G**. Les calculs utilisent \(V_{BIAS}=1,21\ \text{V}\) typ. et les équations 2 à 5 de la datasheet.
+
+| Seuil | Cible | Valeur calculée (E96, 1 %) | Rôle |
+|---|---:|---:|---|
+| VBAT_OV | 3,42 V | 3,465 V | Arrêt de charge ; environ 90 % de la tension nominale de la LIC |
+| VBAT_OK_HYST (montant) | 3,42 V | 3,419 V | Réactivation des charges après remontée de la tension |
+| VBAT_OK_PROG (descendant) | 2,50 V | 2,511 V | Coupure des charges, au minimum constructeur de la LIC |
+| VBAT_UV (interne, non programmable) | 1,95 V typ. | — | Protection interne, sous le seuil de coupure choisi |
+| VOUT (buck) | 3,30 V | 3,312 V | Rail régulé destiné au RAK3172 |
+
+Le seuil descendant parfois associé à « 20 % de charge » (0,76 V) n'est pas utilisable : le seuil interne de sous-tension du bq25570 est fixe à environ 1,95 V et la LIC ne doit pas descendre sous 2,5 V. La fenêtre 3,42–2,5 V représente environ 27 J exploitables. À 2,5 V, il reste environ 43 % de l'énergie théorique stockée à 3,8 V ; les 27 J exploitables représentent environ 38 % de cette énergie théorique totale.
+
+#### Matrice de résistances
+
+Les équations utilisées sont :
+
+- \(VBAT\_OV = (3/2)\,V_{BIAS}\,(1+R_{OV2}/R_{OV1})\)
+- \(VBAT\_OK\_PROG = V_{BIAS}\,(1+R_{OK2}/R_{OK1})\)
+- \(VBAT\_OK\_HYST = V_{BIAS}\,(1+(R_{OK2}+R_{OK3})/R_{OK1})\)
+- \(VOUT = V_{BIAS}\,(R_{OUT1}+R_{OUT2})/R_{OUT1}\)
+
+La somme des résistances de chaque pont est maintenue autour de 13 MΩ (plage recommandée : 11–15 MΩ).
+
+| Pont | Résistances E96, 1 % | Somme | Résultat calculé |
+|---|---|---:|---|
+| OV | R_OV1 = 6,81 MΩ ; R_OV2 = 6,19 MΩ | 13,00 MΩ | VBAT_OV = 3,465 V |
+| OK | R_OK1 = 4,64 MΩ ; R_OK2 = 4,99 MΩ ; R_OK3 = 3,48 MΩ | 13,11 MΩ | VBAT_OK_PROG = 2,511 V ; VBAT_OK_HYST = 3,419 V |
+| OUT | R_OUT1 = 4,75 MΩ ; R_OUT2 = 8,25 MΩ | 13,00 MΩ | VOUT = 3,312 V |
+
+Hiérarchie obtenue : **1,95 V ≤ 2,511 V < 3,419 V ≤ 3,465 V ≤ 3,8 V**.
+
+### LIC et contraintes d'architecture
+
+| Paramètre | Valeur de dimensionnement |
+|---|---:|
+| Référence | CDA LIC0613Q3R8106 |
+| Capacité | 10 F |
+| Tension nominale / surtension | 3,8 V / 4,2 V |
+| Tension minimale | 2,5 V |
+| ESR à 1 kHz | 1,5 Ω |
+| Courant nominal / maximal | 50 mA / 0,3 A |
+| Courant de fuite indiqué | 1 µA |
+| Énergie utile entre 3,42 V et 2,5 V | \(0,5 \times 10 \times (3,42^2-2,5^2)\) ≈ 27 J |
+| Énergie théorique entre 3,8 V et 0 V | \(0,5 \times 10 \times 3,8^2\) ≈ 72 J |
+
+Points de conception à respecter :
+
+- **Panneau solaire :** la marge \(V_{DELTA}\) d'au moins 400 mV conduit à viser un \(V_{OC}\) inférieur ou égal à environ 3,0 V pour le seuil de charge calculé.
+- **MPPT :** relier VOC_SAMP à VSTOR pour un point de fonctionnement visé à 80 % de \(V_{OC}\).
+- **Chauffage GM-402B :** utiliser un rail dédié de 2,8 V ± 0,1 V, piloté par GPIO. La puissance calculée à cette tension doit être vérifiée par rapport à la limite réelle de la datasheet avant de fixer le temps de chauffe.
+- **TX et chauffage :** ne pas les activer simultanément. Le courant de crête estimé atteint environ 134 mA (47 mA heater au cas RH = 60 Ω + 87 mA TX), au-dessus des 110 mA retenus pour le buck. Séquencer mesure, repos, puis transmission.
+- **Cold start :** maintenir les charges isolées par MOSFET tant que VBAT_OK n'est pas actif.
+- **Rail VOUT :** vérifier expérimentalement la régulation 3,3 V sur toute la plage de tension de la LIC, en particulier près de 2,5 V. La cible VOUT calculée (3,312 V) ne garantit pas à elle seule une régulation lorsque VSTOR est inférieur à la tension de sortie.
+
+### Bilan énergétique estimatif
+
+Le bilan considère que la transmission est décalée de la mesure. L'énergie de chauffe est calculée côté VSTOR à partir du courant fourni au chauffage, de VOUT = 3,312 V et d'un rendement buck de 0,9. À RH = 80 Ω, \(I_H=2,8/80=35\) mA et \(P_{VSTOR}\approx 3,312 \times 35\text{ mA}/0,9=129\) mW, arrondi à 128 mW. À RH = 60 Ω, le courant de chauffage monte à environ 47 mA ; ce cas doit être vérifié contre la limite de puissance du capteur.
+
+| Phase | Durée indicative | Puissance côté VSTOR | Courant de crête indicatif |
+|---|---:|---:|---:|
+| Chauffage ON (rail 2,8 V) | 45 s (T90 ≈ 40 s selon la Fig. 5 du manuel) ou 15 s (mesure réduite) | ≈ 128 mW à RH = 80 Ω | ≈ 35 mA ; ≈ 47 mA si RH = 60 Ω |
+| Mesure ADC, chauffage OFF | < 1 s | Négligeable devant la chauffe | ≈ 1 mA |
+| Repos avant émission | ≥ 1 s | Sommeil | 5,8 µA |
+| TX LoRa, 25 octets, BW 125 kHz | SF7 : 57 ms ; SF10 : 377 ms ; SF12 : 1,34 s | ≈ 319 mW | ≈ 87 mA |
+| Sommeil | Reste de la période | ≈ 21 µW | 5,8 µA |
+
+Pour SF10, l'énergie par cycle est estimée à **environ 5,9 J avec 45 s de chauffe** et **2,0 J avec 15 s de chauffe**. La transmission représente environ 0,12 J à SF10 (0,02 à 0,43 J selon le facteur d'étalement) ; le chauffage domine le budget. Le courant TX seul reste sous 110 mA, mais son cumul avec la chauffe ne le serait pas.
+
+#### Consommation journalière et autonomie théorique sans soleil (SF10)
+
+Les valeurs incluent environ 1,5 à 1,8 J/j de sommeil et sont arrondies. L'autonomie divise les 27 J exploitables de la LIC par la consommation journalière moyenne ; elle ne tient pas compte du vieillissement, de la température ni des pertes supplémentaires du prototype.
+
+| Cadence | Chauffe | Énergie/cycle | Énergie/jour | Puissance moyenne | Autonomie sur 27 J |
+|---:|---:|---:|---:|---:|---:|
+| 15 min | 45 s | 5,9 J | 568 J | 6,6 mW | 1,1 h |
+| 30 min | 45 s | 5,9 J | 285 J | 3,3 mW | 2,3 h |
+| 60 min | 45 s | 5,9 J | 143 J | 1,7 mW | 4,5 h |
+| 15 min | 15 s | 2,0 J | 198 J | 2,3 mW | 3,3 h |
+| 30 min | 15 s | 2,0 J | 100 J | 1,2 mW | 6,5 h |
+| 60 min | 15 s | 2,0 J | 51 J | 0,6 mW | 13 h |
+
+#### Recharge solaire requise
+
+- Puissance moyenne à récolter estimée : 0,6 à 6,6 mW selon le scénario.
+- Panneau de référence : 44 mW crête (Vmp = 2 V, 22 mA, Voc < 3 V). Avec 5 h équivalentes de soleil, un facteur de déclassement de 0,5 et un rendement de charge de 0,8, l'énergie récupérée est d'environ **317 J/jour**.
+- À vérifier en conditions réelles : ensoleillement, orientation, ombrage, rendement de conversion et durée de chauffe.
+- Pour viser plus de 6 h d'autonomie théorique : cadence de 30 min avec 15 s de chauffe (≈ 6,5 h) ou de 60 min avec 15 s de chauffe (≈ 13 h). À 60 min avec 45 s de chauffe, l'autonomie estimée n'est que d'environ 4,5 h. La chauffe réduite doit d'abord être validée sur banc pour vérifier la répétabilité de la mesure.
+
+### Hypothèses de calcul
+
+RH = 80 Ω (plage 60–100 Ω), chauffage à 2,8 V depuis VOUT = 3,312 V, rendement buck = 0,9, VSTOR moyen = 3,0 V, sommeil total = 5,8 µA (RAK3172 1,69 µA + bq25570 0,49 µA + fuite LIC 1 µA + LDO 1,6 µA + front-end), TX = 87 mA à 20 dBm, payload LoRaWAN PHY = 25 octets, CR 4/5, préambule 8, BW = 125 kHz. Ces hypothèses et le budget doivent être confrontés aux mesures du prototype ; les mesures de courant et de tension sont décrites ci-dessous.
+
 ## Tests et validation
 
 Les validations prévues comprennent :
 
 - vérification du schéma et du routage ;
-- test de démarrage du bq25570 ;
-- mesure des tensions de stockage ;
-- test du buck 3,3 V ;
-- test de préchauffage du GM-402B ;
+- test de démarrage du bq25570 et mesure des seuils VBAT_OV, VBAT_OK_HYST et VBAT_OK_PROG ;
+- mesure de la régulation VOUT sur la plage de tension de la LIC et vérification du comportement près du seuil bas ;
+- mesure des tensions et du courant de charge/décharge du stockage ;
+- mesure du rail heater, du courant et de la puissance réels à RH mesurée ; vérification préalable de la limite constructeur ;
+- comparaison des durées de chauffe (15 s et 45 s) et validation de la répétabilité de mesure ;
 - calibration du capteur ;
-- vérification du courant sommeil ;
+- vérification du courant sommeil total et de ses contributions ;
 - mesure du courant de réception ;
 - mesure du courant d'émission ;
+- vérification que le chauffage et le TX sont bien séquencés et que la limite de courant du buck est respectée ;
 - test OTAA ou ABP ;
 - validation de la portée ;
 - démonstration extérieure ;
-- analyse de l'autonomie sur plusieurs jours ;
-- mesures de consommation avec les temporisations réelles.
+- mesure de l'énergie consommée par cycle et comparaison au bilan estimatif ;
+- mesure de la recharge solaire et analyse de l'autonomie sur plusieurs jours avec les temporisations réelles.
 
-Les résultats seront accompagnés de captures, tableaux ou graphiques dès qu'ils seront disponibles.
+Les seuils, courants, puissances, durées et conditions de mesure seront consignés avec leur incertitude. Les résultats expérimentaux seront ajoutés séparément des estimations présentées dans le [dimensionnement énergétique](#dimensionnement-énergétique), avec captures, tableaux ou graphiques dès qu'ils seront disponibles.
 
 ---
 
