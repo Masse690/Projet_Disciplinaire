@@ -198,8 +198,6 @@ Comme pour tout capteur MOS, la mesure est relative : les valeurs brutes (chute 
 
 Précautions de la datasheet : brasage refusion en atmosphère neutre sans vapeurs de flux ; ne pas exposer aux solvants organiques, vapeurs de silicone ou fumée de cigarette (empoisonnement de la couche sensible) ; manipulation sous protection ESD ; placer le capteur dans un boîtier filtré le protégeant de l'eau et de la poussière.
 
-> **Point de vigilance KiCad :** sur le schéma actuel, le condensateur C4 100 nF est en **série** dans la voie de mesure : il bloque la composante continue et rend la mesure de Rs impossible. Le placer en parallèle (nœud de mesure vers GND, filtrage) ou le supprimer, et vérifier que le signal part bien d'une entrée ADC.
-
 ---
 
 ## Développement logiciel
@@ -513,10 +511,13 @@ Puis les instructions exactes d'installation des dépendances, de compilation et
 
 ## Ressources
 
+
 - [Sujet du projet](Projet%20SMART%20CAMPUS_27.pdf)
 - [Datasheet RAK3172](Data_sheet/RAK3172.pdf)
 - [Datasheet bq25570](Data_sheet/bq25570.pdf)
 - [Datasheet MiCS-5524 (SGX Sensortech)](Data_sheet/mics-5524.pdf)
+- [Datasheet CDA LIC0613Q3R8106](https://www.cde.com/resources/catalogs/LIC.pdf)
+- [Datasheet 2N7002](https://www.onsemi.com/pdf/datasheet/2n7002-d.pdf)
 - [Site SGX Sensortech](https://www.sgxsensortech.com/)
 - [Documentation RAK3172](https://docs.rakwireless.com/product-categories/wisduo/rak3172-module/overview/)
 - [Documentation Texas Instruments bq25570](https://www.ti.com/product/BQ25570)
